@@ -192,7 +192,7 @@ function ManageRequestsContent() {
         const target = requests.find((item) => item.id === id);
         if (!target || isProcessing || processingRequestId) return;
         if (!window.confirm(
-            `Permanently delete the gear request for ${target.userName} (${target.gearNames.join(", ") || id})? This cannot be undone.`
+            `Permanently delete the gear request for ${target.userName} (${target.gearNames.join(", ") || id})? Confirm all outstanding gear is back and ready to use. Deleting releases it for booking and cannot be undone.`
         )) return;
 
         setIsProcessing(true);

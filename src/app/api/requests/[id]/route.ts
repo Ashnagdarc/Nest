@@ -299,9 +299,15 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             }
         }
 
-        // Delete the request
-        const { error } = await supabase.from('gear_requests').delete().eq('id', id);
+        // Release inventory and remove the request in a single transaction.
+        const { data: deleted, error } = await supabase.rpc('admin_delete_gear_request', {
+            p_request_id: id,
+            p_actor_id: authContext.user.id,
+        });
         if (error) throw error;
+        if (!deleted) {
+            return NextResponse.json({ success: false, error: 'Request not found' }, { status: 404 });
+        }
 
         // Queue push notification for the requester
         if (requestData.user_id) {
