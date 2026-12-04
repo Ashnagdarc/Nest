@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { enqueuePushNotification, triggerPushWorker } from '@/lib/push-queue';
 import type { Database } from '@/types/supabase';
 
@@ -254,7 +254,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
         if (!isUuid(id)) {
             return NextResponse.json({ success: false, error: 'Invalid request id' }, { status: 400 });
         }
-        const supabase = authContext.adminSupabase;
+        // Use the cookie-free client only after verifying the active admin.
+        const supabase = await createSupabaseAdminClient();
 
         // Get request details before deletion for notifications
         const { data: requestData, error: requestError } = await supabase
