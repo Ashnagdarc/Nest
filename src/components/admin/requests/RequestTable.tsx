@@ -32,6 +32,7 @@ interface RequestTableProps {
     setSelectedRequests: (ids: string[]) => void;
     onApprove: (id: string) => void;
     onReject: (id: string) => void;
+    onDelete: (id: string) => void;
     onView: (req: GearRequest) => void;
     isProcessing: boolean;
     processingRequestId: string | null;
@@ -62,6 +63,7 @@ export default function RequestTable({
     setSelectedRequests,
     onApprove,
     onReject,
+    onDelete,
     onView,
     isProcessing,
     processingRequestId,
@@ -85,6 +87,7 @@ export default function RequestTable({
                         }}
                         onApprove={() => onApprove(req.id)}
                         onReject={() => onReject(req.id)}
+                        onDelete={() => onDelete(req.id)}
                         onView={() => onView(req)}
                         isProcessing={isProcessing}
                         processingRequestId={processingRequestId}
@@ -164,6 +167,7 @@ export default function RequestTable({
                                             isThisProcessing={processingRequestId === req.id}
                                             onApprove={() => onApprove(req.id)}
                                             onReject={() => onReject(req.id)}
+                                            onDelete={() => onDelete(req.id)}
                                             onView={() => onView(req)}
                                         />
                                     </TableCell>
@@ -229,6 +233,7 @@ function RequestMobileCard({
     onSelect,
     onApprove,
     onReject,
+    onDelete,
     onView,
     isProcessing,
     processingRequestId,
@@ -238,6 +243,7 @@ function RequestMobileCard({
     onSelect: (checked: boolean) => void;
     onApprove: () => void;
     onReject: () => void;
+    onDelete: () => void;
     onView: () => void;
     isProcessing: boolean;
     processingRequestId: string | null;
@@ -269,6 +275,7 @@ function RequestMobileCard({
                 isThisProcessing={processingRequestId === request.id}
                 onApprove={onApprove}
                 onReject={onReject}
+                onDelete={onDelete}
                 onView={onView}
             />
         </div>
