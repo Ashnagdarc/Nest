@@ -2912,6 +2912,10 @@ type GeneratedDatabase = {
         Returns: undefined
       }
       reconcile_gear_inventory_from_requests: { Args: never; Returns: number }
+      admin_delete_gear_request: {
+        Args: { p_request_id: string; p_actor_id: string }
+        Returns: boolean
+      }
       release_gear_request_atomic: {
         Args: {
           p_actor_id: string

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, ChevronRight, Eye, Loader2, XCircle } from "lucide-react";
+import { CheckCircle, ChevronRight, Eye, Trash2, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +9,7 @@ export interface RequestRowActionsProps {
     isProcessing: boolean;
     isThisProcessing: boolean;
     onApprove: () => void;
+    onDelete: () => void;
     onReject: () => void;
     onView: () => void;
     compact?: boolean;
@@ -19,10 +20,26 @@ export function RequestRowActions({
     isProcessing,
     isThisProcessing,
     onApprove,
+    onDelete,
     onReject,
     onView,
     compact = false,
 }: RequestRowActionsProps) {
+    const deleteButton = (
+        <Button
+            size="sm"
+            variant="ghost"
+            className="h-8 gap-1 text-destructive hover:text-destructive"
+            disabled={isProcessing}
+            onClick={onDelete}
+            aria-label="Delete gear request"
+            title="Delete gear request"
+        >
+            <Trash2 className="h-4 w-4" />
+            {compact && "Delete"}
+        </Button>
+    );
+
     if (compact) {
         return (
             <div className="flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -57,6 +74,7 @@ export function RequestRowActions({
                     <Eye className="h-3.5 w-3.5" />
                     View details
                 </Button>
+                {deleteButton}
             </div>
         );
     }
@@ -116,6 +134,7 @@ export function RequestRowActions({
                     </>
                 )}
             </Button>
+            {deleteButton}
         </div>
     );
 }

@@ -299,14 +299,20 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             }
         }
 
-        // Delete the request
-        const { error } = await supabase.from('gear_requests').delete().eq('id', id);
+        // Release inventory and remove the request in a single transaction.
+        const { data: deleted, error } = await supabase.rpc('admin_delete_gear_request', {
+            p_request_id: id,
+            p_actor_id: authContext.user.id,
+        });
         if (error) throw error;
+        if (!deleted) {
+            return NextResponse.json({ success: false, error: 'Request not found' }, { status: 404 });
+        }
 
-        // Queue push notification for the user who cancelled
+        // Queue push notification for the requester
         if (requestData.user_id) {
-            const pushTitle = 'Your Gear Request Was Cancelled';
-            const pushMessage = `Your request for ${gearNames} has been cancelled.`;
+            const pushTitle = 'Gear Request Deleted';
+            const pushMessage = `An administrator deleted your request for ${gearNames}.`;
 
             const queueResult = await enqueuePushNotification(
                 {
@@ -337,8 +343,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
             .eq('status', 'Active');
 
         if (admins && admins.length > 0) {
-            const pushTitle = 'Gear Request Cancelled';
-            const pushMessage = `A gear request has been cancelled by the user.`;
+            const pushTitle = 'Gear Request Deleted';
+            const pushMessage = `A gear request has been deleted by an administrator.`;
 
             for (const admin of admins) {
                 const queueResult = await enqueuePushNotification(

@@ -188,6 +188,36 @@ function ManageRequestsContent() {
         void fetchRequests();
     };
 
+    const handleDelete = async (id: string) => {
+        const target = requests.find((item) => item.id === id);
+        if (!target || isProcessing || processingRequestId) return;
+        if (!window.confirm(
+            `Permanently delete the gear request for ${target.userName} (${target.gearNames.join(", ") || id})? Confirm all outstanding gear is back and ready to use. Deleting releases it for booking and cannot be undone.`
+        )) return;
+
+        setIsProcessing(true);
+        setProcessingRequestId(id);
+        try {
+            const response = await fetch(`/api/requests/${id}`, { method: "DELETE" });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || "Could not delete request.");
+            setSelectedRequests((ids) => ids.filter((value) => value !== id));
+            setRequests((items) => items.filter((item) => item.id !== id));
+            toast({ title: "Gear request deleted" });
+            if (requests.length === 1 && page > 1) setPage(page - 1);
+            else await fetchRequests();
+        } catch (error) {
+            toast({
+                title: "Deletion failed",
+                description: error instanceof Error ? error.message : "Could not delete request.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsProcessing(false);
+            setProcessingRequestId(null);
+        }
+    };
+
     const handleApprove = async (requestId: string) => {
         if (isProcessing || processingRequestId) return;
 
@@ -432,6 +462,7 @@ function ManageRequestsContent() {
                             loading={loading}
                             selectedRequests={selectedRequests}
                             setSelectedRequests={setSelectedRequests}
+                            onDelete={handleDelete}
                             onApprove={handleApprove}
                             onReject={setRequestToReject}
                             onView={(req) => {
